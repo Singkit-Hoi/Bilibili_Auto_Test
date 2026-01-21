@@ -5,12 +5,14 @@ import time
 
 @given('I open the Bilibili Homepage')
 def step_open(context):
-    # 啟動 Chrome
-    context.driver = webdriver.Chrome()
+    # === 🚀 設置 eager 模式防止卡 ===
+    options = webdriver.ChromeOptions()
+    options.page_load_strategy = 'eager' 
+    
+    context.driver = webdriver.Chrome(options=options)
     context.driver.maximize_window()
-    # 初始化頁面對象
+    
     context.page = BiliHomePage(context.driver)
-    # 打開 B站
     context.page.open_url("https://www.bilibili.com/")
 
 @when('I enter keyword "{keyword}" into search box')
@@ -19,15 +21,20 @@ def step_input(context, keyword):
 
 @when('I click the search button')
 def step_click(context):
-    # 點擊動作已經在 search 方法裡做過了，這裡留空即可
     pass
 
-@then('I should see search results in a new window')
-def step_check(context):
-    # 驗證結果
+@when('I click the first search result')
+def step_click_result(context):
     assert context.page.is_result_loaded()
-    print("✅ 測試通過！成功搜索到視頻！")
+    context.page.click_first_video()
+
+@then('I should see the video playing page')
+def step_check_video(context):
+    assert context.page.is_video_playing()
+    print("✅ 測試通過！成功進入視頻播放頁！")
     
-    # 為了讓您看清楚，我們暫停 3 秒再關閉
-    time.sleep(3)
+    # 截圖留念
+    context.page.save_screenshot("success_evidence.png")
+    
+    time.sleep(10)
     context.driver.quit()

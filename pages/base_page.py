@@ -1,17 +1,16 @@
+import os
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 class BasePage:
     def __init__(self, driver):
         self.driver = driver
-        # Bilibili 元素加載較慢，我們給它 10 秒耐心
         self.wait = WebDriverWait(driver, 10)
 
     def open_url(self, url):
         self.driver.get(url)
 
     def find_element(self, locator):
-        # 智能等待：直到元素出現才去抓，防止報錯
         return self.wait.until(EC.presence_of_element_located(locator))
 
     def input_text(self, locator, text):
@@ -23,6 +22,14 @@ class BasePage:
         self.find_element(locator).click()
 
     def switch_to_new_window(self):
-        """關鍵：切換到最新打開的窗口（因為 Bilibili 搜索會彈新標籤頁）"""
+        """切換到最新打開的窗口"""
         handles = self.driver.window_handles
         self.driver.switch_to.window(handles[-1])
+
+    # === ✨ 新增功能：截圖 ===
+    def save_screenshot(self, name):
+        if not os.path.exists("screenshots"):
+            os.mkdir("screenshots")
+        path = os.path.join("screenshots", name)
+        self.driver.save_screenshot(path)
+        print(f"   📸 已截圖保存: {path}")
